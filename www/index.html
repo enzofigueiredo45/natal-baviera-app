@@ -243,6 +243,62 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
 .sources li { margin: 2px 0; }
 .status-line { font-size: 11px; color: var(--muted); text-align: center; padding: 20px 0 max(12px, env(safe-area-inset-bottom, 0px)); }
 
+/* ── FAB CONVERSOR ── */
+.fab { position: fixed; bottom: max(20px, env(safe-area-inset-bottom, 0px)); right: 16px; z-index: 50;
+  width: 52px; height: 52px; border-radius: 50%; border: 0;
+  background: linear-gradient(135deg, var(--gold), #DAA520); color: #fff; font-size: 20px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25); display: grid; place-items: center;
+  -webkit-tap-highlight-color: transparent; transition: transform .15s;
+}
+.fab:active { transform: scale(.9); }
+.conv-panel { position: fixed; bottom: max(80px, calc(env(safe-area-inset-bottom, 0px) + 60px)); right: 16px; z-index: 50;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px; width: 240px; box-shadow: 0 8px 32px rgba(0,0,0,.2);
+  display: none; flex-direction: column; gap: 10px;
+}
+.conv-panel.open { display: flex; }
+.conv-panel input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; font-family: var(--mono); font-size: 18px; text-align: center; width: 100%;
+}
+.conv-panel .conv-result { font-family: var(--mono); font-size: 22px; font-weight: 600; text-align: center;
+  color: var(--accent); letter-spacing: -.02em; }
+.conv-panel .conv-label { font-size: 11px; color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.conv-panel .conv-swap { background: none; border: 1px solid var(--border); border-radius: 8px;
+  padding: 4px 10px; font-size: 12px; color: var(--muted); align-self: center; cursor: pointer; }
+
+/* ── WEATHER ── */
+.weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.weather-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; text-align: center; }
+.weather-card .temp { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.weather-card .city-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+/* ── EMERGENCY ── */
+.emer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.emer-card { background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 10px;
+  padding: 12px 14px; }
+.emer-card h3 { font-size: 14px; color: var(--warn); margin-bottom: 4px; }
+.emer-card p { font-size: 13px; }
+.emer-card b { font-family: var(--mono); font-size: 16px; }
+
+/* ── DIARY ── */
+.diary-entry { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.diary-entry textarea { width: 100%; min-height: 60px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--ink); resize: vertical; }
+.diary-entry .diary-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.diary-entry .diary-date { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.diary-entry .diary-city { font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: .04em; }
+
+/* ── FLIGHT TRACKER ── */
+.flight-spark { width: 100%; height: 60px; display: block; }
+
+/* ── UPDATE BANNER ── */
+.update-banner { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 10px;
+  padding: 12px 14px; display: none; align-items: center; gap: 10px; margin-top: 12px; }
+.update-banner.show { display: flex; }
+.update-banner p { flex: 1; font-size: 13px; }
+.update-banner a { font-weight: 600; color: var(--gold); text-decoration: none; white-space: nowrap; }
+
 @media (max-width:400px) {
   .hero h1 { font-size: 28px; }
   .dash { grid-template-columns: 1fr 1fr; }
@@ -256,7 +312,9 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
   <a href="#financeiro">Financeiro</a>
   <a href="#orcamento">Orçamento</a>
   <a href="#poupanca">Poupança</a>
+  <a href="#voos">Voos</a>
   <a href="#roteiro">Roteiro</a>
+  <a href="#diario">Diário</a>
   <a href="#viagem">Na viagem</a>
   <a href="#preparativos">Preparativos</a>
   <a href="#referencia">Referência</a>
@@ -330,12 +388,35 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
   </div>
 </section>
 
+<section id="voos" class="section" aria-expanded="true">
+  <div class="section-head" role="button" tabindex="0"><h2>Preço de voos</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
+  <div class="section-body">
+    <p class="sub">Anote cotações que encontrar e acompanhe a evolução.</p>
+    <form class="card row" id="fvoo" autocomplete="off">
+      <label class="field"><span class="lbl">Data</span><input id="fv-data" type="date" required></label>
+      <label class="field"><span class="lbl">Preço R$</span><input id="fv-preco" type="number" inputmode="decimal" step="1" min="1" required></label>
+      <label class="field" style="flex:1;min-width:100px"><span class="lbl">Cia / Rota</span><input id="fv-nota" type="text" placeholder="Air Europa, 1 escala…"></label>
+      <button class="btn" type="submit">Anotar</button>
+    </form>
+    <div class="card" id="fv-chart-card" style="display:none"><svg class="flight-spark" id="fv-chart" viewBox="0 0 300 60" preserveAspectRatio="none"></svg><p class="note" id="fv-stats"></p></div>
+    <div class="card"><ul class="dep-list" id="fv-list"></ul></div>
+  </div>
+</section>
+
 <section id="roteiro" class="section" aria-expanded="true">
   <div class="section-head" role="button" tabindex="0"><h2>Roteiro</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
   <div class="section-body">
     <p class="sub">5 noites grátis em Villach, depois hostel de vila em vila até Munique.</p>
     <div class="card"><div class="timeline" id="tt"></div></div>
     <p class="note" id="rot-note"></p>
+  </div>
+</section>
+
+<section id="diario" class="section" aria-expanded="false">
+  <div class="section-head" role="button" tabindex="0"><h2>Diário</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
+  <div class="section-body">
+    <p class="sub">Anote o que fez, viu e sentiu em cada dia da viagem.</p>
+    <div id="diary-entries" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </section>
 
@@ -366,6 +447,29 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
   </div>
 </section>
 
+<section id="emergencia" class="section" aria-expanded="false">
+  <div class="section-head" role="button" tabindex="0"><h2>Emergência</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
+  <div class="section-body">
+    <div class="emer-grid">
+      <div class="emer-card"><h3>Emergência geral</h3><b>112</b><p>Funciona em toda a Europa</p></div>
+      <div class="emer-card"><h3>Polícia</h3><b>110</b><p>Alemanha e Áustria</p></div>
+      <div class="emer-card"><h3>Bombeiros / SAMU</h3><b>112</b><p>Inclui ambulância</p></div>
+      <div class="emer-card" style="background:var(--accent-soft);border-color:var(--accent)"><h3 style="color:var(--accent)">Embaixada BR — Berlim</h3><p>+49 30 72628-0<br><small>Plantão: +49 171 211 7800</small></p></div>
+      <div class="emer-card" style="background:var(--accent-soft);border-color:var(--accent)"><h3 style="color:var(--accent)">Consulado BR — Munique</h3><p>+49 89 210 316-0</p></div>
+      <div class="emer-card" style="background:var(--gold-soft);border-color:var(--gold)"><h3 style="color:var(--gold)">Seguro-viagem</h3><p>Ligue pelo número do cartão do seguro.<br><small>Guarde foto da apólice no celular.</small></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="clima" class="section" aria-expanded="false">
+  <div class="section-head" role="button" tabindex="0"><h2>Clima em dezembro</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
+  <div class="section-body">
+    <p class="sub">Temperaturas médias históricas de dezembro — vista-se em camadas.</p>
+    <div class="weather-grid" id="weather"></div>
+    <p class="note" style="margin-top:8px">Fonte: médias históricas. Neve é comum nas vilas alpinas; Munique pode ou não ter.</p>
+  </div>
+</section>
+
 <section id="referencia" class="section" aria-expanded="false">
   <div class="section-head" role="button" tabindex="0"><h2>Referência</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
   <div class="section-body">
@@ -384,8 +488,25 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
         <li>Neve: mais provável nas partes altas.</li>
       </ul></div>
     </div>
+    <h3 style="font-size:16px;margin:16px 0 6px">Dados do app</h3>
+    <div class="card" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn-sm" id="btn-export" type="button">Exportar backup</button>
+      <button class="btn-sm" id="btn-import" type="button">Importar backup</button>
+      <input type="file" id="file-import" accept=".json" style="display:none">
+    </div>
   </div>
 </section>
+
+<div class="update-banner" id="update-banner"><p>Nova versão disponível!</p><a id="update-link" href="#">Atualizar</a></div>
+
+<!-- FAB conversor -->
+<button class="fab" id="fab-conv" type="button" aria-label="Conversor">€</button>
+<div class="conv-panel" id="conv-panel">
+  <span class="conv-label" id="conv-from-label">EUR → BRL</span>
+  <input id="conv-input" type="number" inputmode="decimal" step="any" placeholder="0" autocomplete="off">
+  <div class="conv-result" id="conv-result">R$ 0</div>
+  <button class="conv-swap" id="conv-swap" type="button">↔ Inverter</button>
+</div>
 
 <p class="status-line" id="save-status"></p>
 
@@ -469,7 +590,17 @@ function byCat(vals,fx){const o={};for(const k in CATS)o[k]=0;for(const it of IT
 function monthsUntil(a,b){return Math.max(1,Math.round((b-a)/86400000/30.4375))}
 function perMonth(t,s,m){return Math.max(0,t-s)/m}
 
-const DEFAULT=()=>({scenario:'completa',values:{...SCEN.completa.v},fx:6.17,folga:false,dAll:'2027-11-30',dVoo:'2027-07-31',deposits:[],checks:{},mala:{},gastos:[]});
+const WEATHER=[
+  {city:'Munique',min:-4,max:3,icon:'❄️'},
+  {city:'Villach',min:-5,max:2,icon:'❄️'},
+  {city:'Salzburgo',min:-4,max:2,icon:'❄️'},
+  {city:'Garmisch',min:-7,max:0,icon:'🏔️'},
+  {city:'Füssen',min:-6,max:1,icon:'🏔️'},
+  {city:'Berchtesgaden',min:-6,max:1,icon:'🏔️'},
+  {city:'Kempten',min:-5,max:2,icon:'❄️'}
+];
+const APP_VERSION='2.0.0';
+const DEFAULT=()=>({scenario:'completa',values:{...SCEN.completa.v},fx:6.17,folga:false,dAll:'2027-11-30',dVoo:'2027-07-31',deposits:[],checks:{},mala:{},gastos:[],flights:[],diary:{},version:APP_VERSION});
 let S=DEFAULT();
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -633,7 +764,111 @@ function renderMala(){
   });
 }
 function buildPhr(){$('phr').innerHTML=PHR.map(p=>'<div><b>'+p[0]+'</b><span class="meaning">'+p[1]+'</span><em>'+p[2]+'</em></div>').join('')}
-function renderAll(){buildSeg();fillInputs();renderDeps();renderTodo();renderMala();update()}
+
+// ── FLIGHT TRACKER ──
+function renderFlights(){
+  if(!S.flights)S.flights=[];
+  const ul=$('fv-list');ul.innerHTML='';
+  if(!S.flights.length){ul.innerHTML='<li class="empty">Nenhuma cotação anotada.</li>';renderFlightChart();return}
+  [...S.flights].sort((a,b)=>b.data.localeCompare(a.data)).forEach(f=>{
+    const li=document.createElement('li');
+    li.innerHTML='<div><b>'+fmt.format(Number(f.preco)||0)+'</b><small>'+fmtD(f.data)+(f.nota?' · '+esc(f.nota):'')+'</small></div>';
+    const b=document.createElement('button');b.type='button';b.className='btn-sm';b.textContent='×';
+    b.onclick=()=>{S.flights=S.flights.filter(x=>x.id!==f.id);renderFlights();save()};
+    li.appendChild(b);ul.appendChild(li);
+  });
+  renderFlightChart();
+}
+function renderFlightChart(){
+  const card=$('fv-chart-card'),svg=$('fv-chart');
+  if(!S.flights||S.flights.length<2){card.style.display='none';return}
+  card.style.display='';
+  const sorted=[...S.flights].sort((a,b)=>a.data.localeCompare(b.data));
+  const prices=sorted.map(f=>Number(f.preco)||0);
+  const minP=Math.min(...prices)*0.9,maxP=Math.max(...prices)*1.05;
+  const range=maxP-minP||1,W=300,H=60;
+  const pts=sorted.map((f,i)=>({x:i/(sorted.length-1)*W,y:H-(prices[i]-minP)/range*H}));
+  const line=pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  const area=line+' L'+W+','+H+' L0,'+H+' Z';
+  const best=Math.min(...prices),worst=Math.max(...prices);
+  svg.innerHTML='<path fill="var(--gold-soft)" opacity=".5" d="'+area+'"/><path fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" d="'+line+'"/>';
+  $('fv-stats').textContent='Menor: '+fmt.format(best)+' · Maior: '+fmt.format(worst)+' · '+sorted.length+' cotações';
+}
+
+// ── DIARY ──
+function renderDiary(){
+  if(!S.diary)S.diary={};
+  const el=$('diary-entries');el.innerHTML='';
+  DAYS.forEach(d=>{
+    const key='d-'+d.d;
+    const div=document.createElement('div');div.className='diary-entry';
+    div.innerHTML='<div class="diary-head"><span class="diary-date">'+d.d+'/12 · '+d.w+'</span><span class="diary-city">'+d.c+'</span></div><textarea placeholder="O que fez hoje…" aria-label="Diário '+d.d+'/12">'+esc(S.diary[key]||'')+'</textarea>';
+    div.querySelector('textarea').addEventListener('input',e=>{S.diary[key]=e.target.value;save()});
+    el.appendChild(div);
+  });
+}
+
+// ── WEATHER ──
+function renderWeather(){
+  $('weather').innerHTML=WEATHER.map(w=>'<div class="weather-card"><div class="city-name">'+w.city+'</div><div class="temp">'+w.icon+' '+w.min+'° / '+w.max+'°</div></div>').join('');
+}
+
+// ── CONVERSOR FAB ──
+let convMode='eur';
+function setupConv(){
+  $('fab-conv').addEventListener('click',()=>$('conv-panel').classList.toggle('open'));
+  $('conv-swap').addEventListener('click',()=>{convMode=convMode==='eur'?'brl':'eur';$('conv-from-label').textContent=convMode==='eur'?'EUR → BRL':'BRL → EUR';$('conv-input').value='';$('conv-result').textContent=convMode==='eur'?'R$ 0':'€ 0'});
+  $('conv-input').addEventListener('input',()=>{
+    const v=parseFloat($('conv-input').value)||0;const fx=S.fx||0;
+    if(convMode==='eur')$('conv-result').textContent=fmt.format(v*fx);
+    else $('conv-result').textContent=fmtE.format(fx>0?v/fx:0);
+  });
+  document.addEventListener('click',e=>{if(!$('conv-panel').contains(e.target)&&e.target!==$('fab-conv'))$('conv-panel').classList.remove('open')});
+}
+
+// ── BACKUP ──
+function setupBackup(){
+  $('btn-export').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='baviera2027-backup.json';a.click();URL.revokeObjectURL(a.href);
+  });
+  $('btn-import').addEventListener('click',()=>$('file-import').click());
+  $('file-import').addEventListener('change',e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const data=JSON.parse(ev.target.result);
+        if(data&&data.values){S=Object.assign(DEFAULT(),data);save();renderAll();renderFlights();renderDiary();alert('Backup restaurado!')}
+        else alert('Arquivo inválido.');
+      }catch(err){alert('Erro ao ler arquivo.')}
+    };reader.readAsText(file);
+    e.target.value='';
+  });
+}
+
+// ── UPDATE CHECKER ──
+async function checkUpdate(){
+  try{
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),5000);
+    const r=await fetch('https://api.github.com/repos/enzofigueiredo45/natal-baviera-app/releases/latest',{signal:ac.signal});
+    clearTimeout(t);if(!r.ok)return;
+    const d=await r.json();
+    if(d.assets&&d.assets.length){
+      const asset=d.assets[0];
+      const publishedAt=new Date(d.published_at);
+      const lastCheck=S.lastUpdateCheck?new Date(S.lastUpdateCheck):new Date(0);
+      if(publishedAt>lastCheck){
+        $('update-banner').classList.add('show');
+        $('update-link').href=asset.browser_download_url;
+        $('update-link').setAttribute('target','_system');
+      }
+      S.lastUpdateCheck=new Date().toISOString();save();
+    }
+  }catch(e){}
+}
+
+function renderAll(){buildSeg();fillInputs();renderDeps();renderTodo();renderMala();renderFlights();renderDiary();renderWeather();update()}
 
 $('fx').addEventListener('input',e=>{S.fx=parseFloat(e.target.value)||0;update();save()});
 $('folga').addEventListener('change',e=>{S.folga=e.target.checked;update();save()});
@@ -650,13 +885,21 @@ $('gform').addEventListener('submit',e=>{
   $('g-valor').value='';$('g-nota').value='';update();save();
 });
 
+$('fvoo').addEventListener('submit',e=>{
+  e.preventDefault();const v=parseFloat($('fv-preco').value);if(!v||v<=0)return;
+  if(!S.flights)S.flights=[];
+  S.flights.push({id:uid(),data:$('fv-data').value||todayISO(),preco:v,nota:$('fv-nota').value.trim()});
+  $('fv-preco').value='';$('fv-nota').value='';renderFlights();save();
+});
+
 const local=load();if(local&&local.values)S=Object.assign(DEFAULT(),local);
 $('g-cat').innerHTML=GCATS.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');
 buildItems();buildDays();buildPhr();updateCountdown();
-$('dep-data').value=todayISO();$('g-data').value=todayISO();
+$('dep-data').value=todayISO();$('g-data').value=todayISO();$('fv-data').value=todayISO();
+setupConv();setupBackup();
 renderAll();
-$('save-status').textContent='Seus dados ficam salvos neste aparelho.';
-fetchRate();
+$('save-status').textContent='v'+APP_VERSION+' · Seus dados ficam salvos neste aparelho.';
+fetchRate();checkUpdate();
 </script>
 </body>
 </html>

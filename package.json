@@ -1,8 +1,8 @@
 {
   "name": "natal-baviera-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Natal na Baviera - planejador de viagem",
+  "description": "Baviera 2027 - planejador de viagem",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
