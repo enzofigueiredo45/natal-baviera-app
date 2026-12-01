@@ -4,7 +4,7 @@
   "webDir": "www",
   "backgroundColor": "#1B4332",
   "server": {
-    "allowNavigation": ["api.frankfurter.app"],
+    "allowNavigation": ["api.frankfurter.app", "*.tile.openstreetmap.org", "cdnjs.cloudflare.com", "api.github.com"],
     "androidScheme": "https"
   },
   "android": {

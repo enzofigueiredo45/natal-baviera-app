@@ -1,6 +1,6 @@
 {
   "name": "natal-baviera-app",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Baviera 2027 - planejador de viagem",
   "dependencies": {

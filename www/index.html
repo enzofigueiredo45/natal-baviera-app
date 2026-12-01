@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <meta name="theme-color" content="#1B4332">
 <style>
 :root {
@@ -121,7 +122,6 @@ input, select { font: inherit; color: var(--ink); }
 }
 .section-head .arrow svg { width: 12px; height: 12px; color: var(--muted); }
 .section[aria-expanded="false"] .arrow { transform: rotate(-90deg); }
-.section[aria-expanded="false"] .section-body { display: none; }
 .section-body { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
 .sub { color: var(--muted); font-size: 13px; max-width: 56ch; }
 
@@ -299,14 +299,81 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
 .update-banner p { flex: 1; font-size: 13px; }
 .update-banner a { font-weight: 600; color: var(--gold); text-decoration: none; white-space: nowrap; }
 
+/* ── SPLASH SCREEN ── */
+.splash {
+  position: fixed; inset: 0; z-index: 100;
+  background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 50%, #1B4332 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity .6s ease-out, visibility .6s;
+}
+.splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash h1 { font-family: var(--display); font-size: 42px; color: #fff; letter-spacing: -.02em; margin: 0; }
+.splash h1 em { font-style: normal; color: #DAA520; }
+.splash p { color: rgba(255,255,255,.7); font-size: 14px; margin-top: 6px; }
+.splash-icon { font-size: 48px; margin-bottom: 12px; animation: splashBounce 1.2s ease-in-out infinite; }
+@keyframes splashBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.splash-bar { width: 120px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.2); margin-top: 20px; overflow: hidden; }
+.splash-bar i { display: block; height: 100%; width: 0; background: #DAA520; border-radius: 999px; animation: splashLoad .8s ease-out forwards; }
+@keyframes splashLoad { to { width: 100% } }
+
+/* ── SECTION ANIMATIONS ── */
+.section-body { overflow: hidden; transition: max-height .35s ease, opacity .25s ease; max-height: 5000px; opacity: 1; }
+.section[aria-expanded="false"] .section-body { max-height: 0 !important; opacity: 0; display: block !important; padding: 0; margin: 0; }
+.section-head .arrow { transition: transform .25s ease; }
+
+/* ── PHASE COUNTDOWNS ── */
+.phase-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.phase-chip {
+  font-size: 11px; font-family: var(--mono); padding: 5px 10px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.phase-chip .phase-dot { width: 6px; height: 6px; border-radius: 50%; }
+.phase-chip.done { opacity: .5; text-decoration: line-through; }
+.phase-chip.urgent { border-color: var(--warn); background: var(--warn-soft); }
+
+/* ── MAP ── */
+.map-wrap { height: 320px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.map-wrap .leaflet-popup-content { font-family: var(--body); font-size: 13px; }
+.map-wrap .leaflet-popup-content b { font-family: var(--display); }
+
+/* ── HISTORICAL FX ── */
+.fx-hist-chart { width: 100%; height: 100px; display: block; }
+.fx-hist-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+.fx-tip { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.fx-tip b { color: var(--ink); }
+
+/* ── GASTOS PROJECTION ── */
+.proj-card { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 10px; padding: 12px 14px; }
+.proj-card h3 { font-size: 14px; color: var(--gold); margin-bottom: 6px; }
+.proj-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+.proj-row b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ── CHECKLIST REMINDERS ── */
+.todo .reminder {
+  font-size: 10px; padding: 2px 6px; border-radius: 999px; margin-left: 6px;
+  font-family: var(--mono); font-weight: 600; white-space: nowrap;
+}
+.reminder.soon { background: var(--warn-soft); color: var(--warn); }
+.reminder.ok { background: var(--accent-soft); color: var(--accent); }
+.reminder.past { background: var(--warn); color: #fff; }
+
 @media (max-width:400px) {
   .hero h1 { font-size: 28px; }
   .dash { grid-template-columns: 1fr 1fr; }
   .tile .val { font-size: 19px; }
+  .map-wrap { height: 240px; }
 }
 </style>
 </head>
 <body>
+
+<div class="splash" id="splash">
+  <div class="splash-icon">🏔️</div>
+  <h1>Baviera <em>2027</em></h1>
+  <p>Carregando sua viagem…</p>
+  <div class="splash-bar"><i></i></div>
+</div>
 
 <nav class="nav" aria-label="Seções">
   <a href="#financeiro">Financeiro</a>
@@ -317,6 +384,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
   <a href="#diario">Diário</a>
   <a href="#viagem">Na viagem</a>
   <a href="#preparativos">Preparativos</a>
+  <a href="#mapa">Mapa</a>
   <a href="#referencia">Referência</a>
 </nav>
 
@@ -329,6 +397,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
     <div class="chip"><span class="live"></span> € 1 = R$ <b id="fx-live">–</b></div>
     <div class="chip">18 dias</div>
   </div>
+  <div class="phase-chips" id="phases"></div>
 </header>
 
 <div id="financeiro">
@@ -412,6 +481,26 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
   </div>
 </section>
 
+<section id="mapa" class="section" aria-expanded="true">
+  <div class="section-head" role="button" tabindex="0"><h2>Mapa do roteiro</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
+  <div class="section-body">
+    <p class="sub">Seu trajeto de Villach a Munique pelos Alpes.</p>
+    <div class="map-wrap" id="map"></div>
+  </div>
+</section>
+
+<section id="cambio" class="section" aria-expanded="false">
+  <div class="section-head" role="button" tabindex="0"><h2>Câmbio histórico</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
+  <div class="section-body">
+    <p class="sub">Evolução do EUR/BRL nos últimos 6 meses — identifique o melhor momento para comprar euro.</p>
+    <div class="card">
+      <svg class="fx-hist-chart" id="fx-hist" viewBox="0 0 300 100" preserveAspectRatio="none"></svg>
+      <div class="fx-hist-labels"><span id="fxh-start">–</span><span id="fxh-end">–</span></div>
+      <p class="fx-tip" id="fxh-tip"></p>
+    </div>
+  </div>
+</section>
+
 <section id="diario" class="section" aria-expanded="false">
   <div class="section-head" role="button" tabindex="0"><h2>Diário</h2><span class="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l3 3 3-3"/></svg></span></div>
   <div class="section-body">
@@ -430,6 +519,16 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
       <label class="field" style="flex:1;min-width:100px"><span class="lbl">Nota</span><input id="g-nota" type="text" placeholder="Glühwein…"></label>
       <button class="btn" type="submit">Anotar</button>
     </form>
+    <div id="proj-wrap" style="display:none">
+      <div class="proj-card">
+        <h3>Projeção de gastos</h3>
+        <div class="proj-row"><span>Dias com gasto</span><b id="proj-days">–</b></div>
+        <div class="proj-row"><span>Média/dia</span><b id="proj-avg">–</b></div>
+        <div class="proj-row"><span>Projeção 18 dias</span><b id="proj-total">–</b></div>
+        <div class="proj-row"><span>Orçamento total</span><b id="proj-bud">–</b></div>
+        <div class="proj-row" id="proj-diff-row"><span id="proj-diff-label">–</span><b id="proj-diff">–</b></div>
+      </div>
+    </div>
     <div class="cols">
       <div class="card"><h3 style="font-size:15px;margin-bottom:6px">Por categoria</h3><div class="cat-bars" id="gcat"></div><p class="note" id="gtot" style="margin-top:6px"></p></div>
       <div class="card"><h3 style="font-size:15px;margin-bottom:6px">Últimos gastos</h3><ul class="dep-list" id="glist"></ul></div>
@@ -510,6 +609,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
 
 <p class="status-line" id="save-status"></p>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const ITEMS=[
   {id:'voo',nome:'Passagem GRU ⇄ MUC',nota:'Dez/2027 — estimativa.',m:'BRL',cat:'voo'},
@@ -599,7 +699,28 @@ const WEATHER=[
   {city:'Berchtesgaden',min:-6,max:1,icon:'🏔️'},
   {city:'Kempten',min:-5,max:2,icon:'❄️'}
 ];
-const APP_VERSION='2.0.0';
+const MAP_CITIES=[
+  {name:'Munique',lat:48.1351,lng:11.5820,days:'17–21/12'},
+  {name:'Villach',lat:46.6111,lng:13.8558,days:'04–08/12'},
+  {name:'Salzburgo',lat:47.8095,lng:13.0550,days:'09/12'},
+  {name:'Berchtesgaden',lat:47.6322,lng:13.0015,days:'10–11/12'},
+  {name:'Garmisch',lat:47.4917,lng:11.0956,days:'12–13/12'},
+  {name:'Füssen',lat:47.5692,lng:10.7001,days:'14–15/12'},
+  {name:'Kempten',lat:47.7267,lng:10.3168,days:'16/12'}
+];
+const ROUTE_ORDER=[1,2,3,4,5,6,0]; // Villach→Salzburgo→Berchtesgaden→Garmisch→Füssen→Kempten→Munique
+const PHASES=[
+  {id:'alerta',label:'Alerta de preço',deadline:'2027-01-31',color:'var(--c4)'},
+  {id:'roupa',label:'Roupa de frio',deadline:'2027-09-30',color:'var(--c3)'},
+  {id:'passagem',label:'Comprar passagem',deadline:'2027-07-31',color:'var(--c5)'},
+  {id:'seguro',label:'Seguro-viagem',deadline:'2027-11-15',color:'var(--c2)'},
+  {id:'hostel',label:'Reservar hostels',deadline:'2027-08-31',color:'var(--c4)'},
+  {id:'castelo',label:'Neuschwanstein',deadline:'2027-10-31',color:'var(--c1)'},
+  {id:'trens',label:'Comprar trens',deadline:'2027-09-30',color:'var(--c3)'},
+  {id:'etias',label:'ETIAS',deadline:'2027-11-01',color:'var(--c5)'},
+  {id:'passaporte',label:'Passaporte',deadline:'2027-10-01',color:'var(--c2)'}
+];
+const APP_VERSION='3.0.0';
 const DEFAULT=()=>({scenario:'completa',values:{...SCEN.completa.v},fx:6.17,folga:false,dAll:'2027-11-30',dVoo:'2027-07-31',deposits:[],checks:{},mala:{},gastos:[],flights:[],diary:{},version:APP_VERSION});
 let S=DEFAULT();
 const $=id=>document.getElementById(id);
@@ -728,6 +849,7 @@ function renderGastos(){
     return '<div class="cat-line'+(bud>0&&used[k]>bud?' over':'')+'"><span>'+nome+'</span><span class="num" style="font-size:12px">'+fmtE.format(used[k])+(bud>0?' / '+fmtE.format(bud):'')+'</span><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
   }).join('');
   $('gtot').textContent='Total: '+fmtE.format(uT)+' (~'+fmt.format(uT*fx)+')';
+  renderProjection();
   const ul=$('glist');ul.innerHTML='';
   if(!S.gastos.length){ul.innerHTML='<li class="empty">Nenhum gasto.</li>';return}
   const nomes=Object.fromEntries(GCATS);
@@ -739,15 +861,7 @@ function renderGastos(){
     li.appendChild(b);ul.appendChild(li);
   });
 }
-function renderTodo(){
-  const ul=$('todo');ul.innerHTML='';
-  for(const t of TODO){
-    const li=document.createElement('li');li.className=S.checks[t.id]?'done':'';
-    li.innerHTML='<label for="c-'+t.id+'"><input id="c-'+t.id+'" type="checkbox"'+(S.checks[t.id]?' checked':'')+'><span>'+t.t+(t.n?'<small>'+t.n+'</small>':'')+'</span></label>';
-    li.querySelector('input').addEventListener('change',e=>{S.checks[t.id]=e.target.checked;li.className=e.target.checked?'done':'';save()});
-    ul.appendChild(li);
-  }
-}
+function renderTodo(){renderTodoWithReminders()}
 function renderMala(){
   $('mala-cols').innerHTML='';
   MALA.forEach((grp,gi)=>{
@@ -868,7 +982,118 @@ async function checkUpdate(){
   }catch(e){}
 }
 
-function renderAll(){buildSeg();fillInputs();renderDeps();renderTodo();renderMala();renderFlights();renderDiary();renderWeather();update()}
+// ── MAP ──
+let mapInstance=null;
+function renderMap(){
+  if(mapInstance)return;
+  const el=document.getElementById('map');if(!el||!window.L)return;
+  mapInstance=L.map(el,{scrollWheelZoom:false,attributionControl:false}).setView([47.5,12],7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12}).addTo(mapInstance);
+  const greenIcon=L.divIcon({className:'',html:'<div style="width:12px;height:12px;border-radius:50%;background:var(--accent,#1B4332);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>',iconSize:[12,12],iconAnchor:[6,6]});
+  MAP_CITIES.forEach(c=>{
+    L.marker([c.lat,c.lng],{icon:greenIcon}).addTo(mapInstance)
+      .bindPopup('<b>'+c.name+'</b><br>'+c.days);
+  });
+  const routeCoords=ROUTE_ORDER.map(i=>[MAP_CITIES[i].lat,MAP_CITIES[i].lng]);
+  L.polyline(routeCoords,{color:'#B8860B',weight:3,opacity:.7,dashArray:'8 6'}).addTo(mapInstance);
+  mapInstance.fitBounds(MAP_CITIES.map(c=>[c.lat,c.lng]),{padding:[30,30]});
+  setTimeout(()=>mapInstance.invalidateSize(),200);
+}
+
+// ── HISTORICAL FX ──
+async function fetchFxHistory(){
+  try{
+    const end=new Date(),start=new Date();start.setMonth(start.getMonth()-6);
+    const sf=start.toISOString().slice(0,10),ef=end.toISOString().slice(0,10);
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),10000);
+    const r=await fetch('https://api.frankfurter.app/'+sf+'..'+ef+'?from=EUR&to=BRL',{signal:ac.signal});
+    clearTimeout(t);if(!r.ok)return;
+    const d=await r.json();if(!d.rates)return;
+    const dates=Object.keys(d.rates).sort();
+    const vals=dates.map(dt=>d.rates[dt].BRL);
+    if(vals.length<2)return;
+    const minV=Math.min(...vals)*0.98,maxV=Math.max(...vals)*1.02,range=maxV-minV||1;
+    const W=300,H=100;
+    const pts=vals.map((v,i)=>({x:i/(vals.length-1)*W,y:H-(v-minV)/range*H}));
+    const line=pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+    const area=line+' L'+W+','+H+' L0,'+H+' Z';
+    const svg=$('fx-hist');
+    svg.innerHTML='<path fill="var(--accent-soft)" opacity=".5" d="'+area+'"/><path fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" d="'+line+'"/>';
+    const fmtMon=iso=>{const[,m,dd]=iso.split('-');return dd+'/'+m};
+    $('fxh-start').textContent=fmtMon(dates[0])+' · R$ '+vals[0].toFixed(2);
+    $('fxh-end').textContent=fmtMon(dates[dates.length-1])+' · R$ '+vals[vals.length-1].toFixed(2);
+    const best=Math.min(...vals),worst=Math.max(...vals),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+    const bestDate=dates[vals.indexOf(best)],worstDate=dates[vals.indexOf(worst)];
+    $('fxh-tip').innerHTML='Mínima: <b>R$ '+best.toFixed(2)+'</b> ('+fmtMon(bestDate)+') · Máxima: <b>R$ '+worst.toFixed(2)+'</b> ('+fmtMon(worstDate)+') · Média: <b>R$ '+avg.toFixed(2)+'</b>';
+  }catch(e){}
+}
+
+// ── PHASE COUNTDOWNS ──
+function renderPhases(){
+  const el=$('phases');if(!el)return;
+  const today=parseISO(todayISO());
+  el.innerHTML=PHASES.map(p=>{
+    const dl=parseISO(p.deadline);
+    const diff=Math.round((dl-today)/86400000);
+    const done=S.checks&&S.checks[p.id];
+    let cls='phase-chip',badge='';
+    if(done){cls+=' done';badge='✓'}
+    else if(diff<0){cls+=' urgent';badge=Math.abs(diff)+'d atrasado'}
+    else if(diff<=30){cls+=' urgent';badge=diff+'d'}
+    else{badge=diff+'d'}
+    return '<div class="'+cls+'"><span class="phase-dot" style="background:'+p.color+'"></span>'+p.label+' <span>'+badge+'</span></div>';
+  }).join('');
+}
+
+// ── GASTOS PROJECTION ──
+function renderProjection(){
+  if(!S.gastos||!S.gastos.length){$('proj-wrap').style.display='none';return}
+  $('proj-wrap').style.display='';
+  const uniqueDays=new Set(S.gastos.map(g=>g.data));
+  const nDays=uniqueDays.size;
+  const totalEur=S.gastos.reduce((a,g)=>a+(Number(g.valor)||0),0);
+  const avgDay=totalEur/nDays;
+  const proj18=avgDay*18;
+  const budItems=['hostel','comida','trem','locais','urbano','entradas','compras'];
+  const budEur=budItems.reduce((a,id)=>a+(Number(S.values[id])||0),0);
+  const diff=budEur-proj18;
+  $('proj-days').textContent=nDays;
+  $('proj-avg').textContent=fmtE.format(avgDay);
+  $('proj-total').textContent=fmtE.format(proj18);
+  $('proj-bud').textContent=fmtE.format(budEur);
+  if(diff>=0){
+    $('proj-diff-label').textContent='Sobra estimada';
+    $('proj-diff').textContent=fmtE.format(diff);
+    $('proj-diff').style.color='var(--good)';
+  }else{
+    $('proj-diff-label').textContent='Estouro estimado';
+    $('proj-diff').textContent=fmtE.format(Math.abs(diff));
+    $('proj-diff').style.color='var(--warn)';
+  }
+}
+
+// ── CHECKLIST WITH REMINDERS ──
+function renderTodoWithReminders(){
+  const ul=$('todo');ul.innerHTML='';
+  const today=parseISO(todayISO());
+  for(const t of TODO){
+    const phase=PHASES.find(p=>p.id===t.id);
+    const li=document.createElement('li');li.className=S.checks[t.id]?'done':'';
+    let reminderHtml='';
+    if(phase&&!S.checks[t.id]){
+      const dl=parseISO(phase.deadline);
+      const diff=Math.round((dl-today)/86400000);
+      if(diff<0)reminderHtml='<span class="reminder past">'+Math.abs(diff)+'d atrasado</span>';
+      else if(diff<=30)reminderHtml='<span class="reminder soon">'+diff+'d</span>';
+      else if(diff<=90)reminderHtml='<span class="reminder ok">'+diff+'d</span>';
+    }
+    li.innerHTML='<label for="c-'+t.id+'"><input id="c-'+t.id+'" type="checkbox"'+(S.checks[t.id]?' checked':'')+'><span>'+t.t+reminderHtml+(t.n?'<small>'+t.n+'</small>':'')+'</span></label>';
+    li.querySelector('input').addEventListener('change',e=>{S.checks[t.id]=e.target.checked;li.className=e.target.checked?'done':'';renderPhases();save()});
+    ul.appendChild(li);
+  }
+}
+
+function renderAll(){buildSeg();fillInputs();renderDeps();renderTodoWithReminders();renderMala();renderFlights();renderDiary();renderWeather();renderPhases();renderProjection();update()}
 
 $('fx').addEventListener('input',e=>{S.fx=parseFloat(e.target.value)||0;update();save()});
 $('folga').addEventListener('change',e=>{S.folga=e.target.checked;update();save()});
@@ -899,7 +1124,22 @@ $('dep-data').value=todayISO();$('g-data').value=todayISO();$('fv-data').value=t
 setupConv();setupBackup();
 renderAll();
 $('save-status').textContent='v'+APP_VERSION+' · Seus dados ficam salvos neste aparelho.';
-fetchRate();checkUpdate();
+fetchRate();checkUpdate();fetchFxHistory();
+
+// ── SPLASH ──
+setTimeout(()=>{
+  $('splash').classList.add('gone');
+  setTimeout(()=>{renderMap()},400);
+},900);
+
+// Re-render map when section expands
+const mapSection=document.getElementById('mapa');
+if(mapSection){
+  mapSection.querySelector('.section-head').addEventListener('click',()=>{
+    setTimeout(()=>{if(mapInstance)mapInstance.invalidateSize()},100);
+    if(!mapInstance)setTimeout(renderMap,100);
+  });
+}
 </script>
 </body>
 </html>
